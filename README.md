@@ -2,6 +2,10 @@
 
 > 📁 **Full Dataset & Results:** Due to GitHub size limitations, complete data files (7.6GB FAERS data + 397MB results) are available on [Google Drive](https://drive.google.com/drive/folders/1eYXbIxuW1zqRvODwqTJONQ9osDjql1Am?usp=drive_link)
 
+
+https://github.com/user-attachments/assets/ce9230d9-61c5-48a8-9e98-3595242864a4
+
+
 ## Background and Overview
 
 Adverse drug reactions (ADRs) represent a critical challenge in healthcare, costing the US healthcare system **$30-136 billion annually** and causing over **100,000 deaths per year**. Traditional manual pharmacovigilance processes struggle to keep pace with the volume of reports—the FDA receives millions of adverse event reports that require systematic analysis to identify safety signals before they result in patient harm.
