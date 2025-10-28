@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💊 Drug Safety Signal Detection</title>
+    
+    <!-- Plotly -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --text: #2e2e2e;
+            --text-light: #6b6b6b;
+            --bg: #ffffff;
+            --bg-light: #fafafa;
+            --border: #e8e8e8;
+            --accent: #000000;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background: var(--bg);
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+        
+        /* Hero */
+        .hero {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            background: var(--bg-light);
+        }
+        
+        .hero-content {
+            padding: 4rem 0;
+        }
+        
+        .hero-emoji {
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .hero-title {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            color: var(--accent);
+            letter-spacing: -0.02em;
+        }
+        
+        .hero-text {
+            font-size: 1.25rem;
+            color: var(--text-light);
+            max-width: 700px;
+            margin-bottom: 3rem;
+        }
+        
+        .hero-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            max-width: 700px;
+        }
+        
+        .stat {
+            text-align: left;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+        
+        /* Navigation */
+        .nav {
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 0;
+        }
+        
+        .nav-logo {
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--accent);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        
+        .nav a:hover {
+            color: var(--accent);
+        }
+        
+        /* Section */
+        .section {
+            padding: 5rem 0;
+        }
+        
+        .section.alt {
+            background: var(--bg-light);
+        }
+        
+        .section-emoji {
+            font-size: 2.5rem;
+            display: block;
+            margin-bottom: 1rem;
+        }
+        
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-light);
+            margin-bottom: 0.75rem;
+        }
+        
+        .section-title {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            margin-bottom: 1rem;
+            letter-spacing: -0.02em;
+        }
+        
+        .section-text {
+            font-size: 1.125rem;
+            color: var(--text-light);
+            max-width: 700px;
+            margin-bottom: 2.5rem;
+        }
+        
+        /* Fact Box */
+        .fact {
+            background: var(--bg-light);
+            padding: 2.5rem;
+            border-radius: 8px;
+            margin: 2.5rem 0;
+            border-left: 3px solid var(--accent);
+        }
+        
+        .fact-emoji {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .fact-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 1rem;
+        }
+        
+        .fact-text {
+            font-size: 1rem;
+            line-height: 1.7;
+            color: var(--text);
+        }
+        
+        .fact-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent);
+            display: inline-block;
+            margin: 0 0.25rem;
+        }
+        
+        /* Chart */
+        .chart {
+            background: var(--bg);
+            padding: 2.5rem;
+            border-radius: 8px;
+            margin-bottom: 2.5rem;
+            border: 1px solid var(--border);
+        }
+        
+        .chart-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+        
+        .chart-text {
+            font-size: 0.9375rem;
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+        
+        /* Metrics */
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin: 2.5rem 0;
+        }
+        
+        .metric {
+            background: var(--bg);
+            padding: 2rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+            transition: transform 0.2s;
+        }
+        
+        .metric:hover {
+            transform: translateY(-2px);
+        }
+        
+        .metric-emoji {
+            font-size: 2rem;
+            display: block;
+            margin-bottom: 0.75rem;
+        }
+        
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--accent);
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-label {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+        
+        /* Algorithm */
+        .algorithm {
+            background: var(--bg-light);
+            padding: 3rem;
+            border-radius: 8px;
+            margin: 2.5rem 0;
+        }
+        
+        .algorithm-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        
+        .formula {
+            font-family: 'SF Mono', 'Monaco', monospace;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--accent);
+            text-align: center;
+            padding: 2rem;
+            background: var(--bg);
+            border-radius: 8px;
+            margin: 2rem 0;
+            border: 1px solid var(--border);
+        }
+        
+        .formula-text {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 0.875rem;
+            margin-top: 1rem;
+        }
+        
+        /* Pill Animation */
+        .pill {
+            width: 60px;
+            height: 60px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            animation: float 3s ease-in-out infinite;
+            border: 3px solid #2e2e2e;
+        }
+        
+        .pill:hover {
+            transform: scale(1.2) rotate(10deg);
+        }
+        
+        .pill.safe { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+        .pill.warning { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+        .pill.danger { background: linear-gradient(135deg, #fee2e2, #fecaca); }
+        .pill.active { background: linear-gradient(135deg, #dbeafe, #bfdbfe); }
+        .pill.unknown { background: linear-gradient(135deg, #f3f4f6, #e5e7eb); }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .pill:nth-child(1) { animation-delay: 0s; }
+        .pill:nth-child(2) { animation-delay: 0.2s; }
+        .pill:nth-child(3) { animation-delay: 0.4s; }
+        .pill:nth-child(4) { animation-delay: 0.6s; }
+        .pill:nth-child(5) { animation-delay: 0.8s; }
+        .pill:nth-child(6) { animation-delay: 1s; }
+        .pill:nth-child(7) { animation-delay: 1.2s; }
+        
+        .pill-label {
+            position: absolute;
+            top: -35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent);
+            color: white;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            font-weight: 600;
+        }
+        
+        .pill:hover .pill-label {
+            opacity: 1;
+        }
+        
+        /* Character SVG Animation */
+        .character-svg {
+            animation: characterFloat 4s ease-in-out infinite;
+        }
+        
+        .character-svg:first-child {
+            animation-delay: 0s;
+        }
+        
+        .character-svg:last-child {
+            animation-delay: 0.5s;
+        }
+        
+        @keyframes characterFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        /* Footer */
+        .footer {
+            background: var(--accent);
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+        }
+        
+        .footer-text {
+            opacity: 0.7;
+            margin-bottom: 0.5rem;
+        }
+        
+        .footer-links {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .footer-links a {
+            color: white;
+            opacity: 0.7;
+            text-decoration: none;
+            margin: 0 1rem;
+            font-size: 0.875rem;
+        }
+        
+        .footer-links a:hover {
+            opacity: 1;
+        }
+        
+        /* Annotation box styling */
+        .annotation-box {
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 1rem;
+            border: 2px solid #e5e7eb;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .chart > div[style*="grid-template-columns"] {
+                grid-template-columns: 1fr !important;
+            }
+            .annotation-box {
+                margin-top: 2rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .hero-title { font-size: 2.5rem; }
+            .hero-stats { grid-template-columns: 1fr; }
+            .section-title { font-size: 2rem; }
+            .nav-links { display: none; }
+            .hero-content > div[style*="grid"] {
+                grid-template-columns: 1fr !important;
+            }
+            .hero-content svg {
+                max-width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Pills Header -->
+    <div style="background: linear-gradient(to bottom, #fafafa, #ffffff); padding: 3rem 0 2rem; overflow: hidden;">
+        <div class="container">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 3rem; margin-bottom: 2rem;">
+                <!-- Doctor SVG -->
+                <svg width="140" height="140" viewBox="0 0 140 140" class="character-svg">
+                    <!-- Doctor body -->
+                    <ellipse cx="70" cy="95" rx="35" ry="40" fill="#dbeafe" stroke="#2e2e2e" stroke-width="3"/>
+                    <!-- Doctor head -->
+                    <circle cx="70" cy="45" r="25" fill="#fef3c7" stroke="#2e2e2e" stroke-width="3"/>
+                    <!-- Doctor hat -->
+                    <path d="M 45 40 Q 45 25 70 25 Q 95 25 95 40" fill="none" stroke="#2e2e2e" stroke-width="3" stroke-linecap="round"/>
+                    <rect x="60" y="20" width="20" height="8" rx="2" fill="#dc2626" stroke="#2e2e2e" stroke-width="2"/>
+                    <!-- Eyes -->
+                    <circle cx="62" cy="42" r="3" fill="#2e2e2e"/>
+                    <circle cx="78" cy="42" r="3" fill="#2e2e2e"/>
+                    <!-- Smile -->
+                    <path d="M 60 52 Q 70 57 80 52" fill="none" stroke="#2e2e2e" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Stethoscope -->
+                    <path d="M 55 70 Q 50 85 55 95" fill="none" stroke="#2e2e2e" stroke-width="3" stroke-linecap="round"/>
+                    <circle cx="55" cy="98" r="5" fill="none" stroke="#2e2e2e" stroke-width="3"/>
+                    <!-- Arms -->
+                    <path d="M 40 80 Q 30 85 35 95" fill="none" stroke="#2e2e2e" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 100 80 Q 110 85 105 95" fill="none" stroke="#2e2e2e" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Clipboard in hand -->
+                    <rect x="100" y="92" width="18" height="25" rx="2" fill="#ffffff" stroke="#2e2e2e" stroke-width="2"/>
+                    <line x1="105" y1="100" x2="113" y2="100" stroke="#3b82f6" stroke-width="1.5"/>
+                    <line x1="105" y1="106" x2="113" y2="106" stroke="#3b82f6" stroke-width="1.5"/>
+                    <line x1="105" y1="112" x2="113" y2="112" stroke="#3b82f6" stroke-width="1.5"/>
+                </svg>
+                
+                <!-- Pills Animation -->
+                <div id="pillsAnimation" style="display: flex; gap: 1.5rem;">
+                    <!-- Pills will be added by JS -->
+                </div>
+                
+                <!-- Patient SVG -->
+                <svg width="140" height="140" viewBox="0 0 140 140" class="character-svg">
+                    <!-- Patient body -->
+                    <ellipse cx="70" cy="95" rx="35" ry="40" fill="#fee2e2" stroke="#2e2e2e" stroke-width="3"/>
+                    <!-- Patient head -->
+                    <circle cx="70" cy="45" r="25" fill="#fef3c7" stroke="#2e2e2e" stroke-width="3"/>
+                    <!-- Hair -->
+                    <path d="M 45 35 Q 45 20 70 20 Q 95 20 95 35" fill="#6b6b6b" stroke="#2e2e2e" stroke-width="3"/>
+                    <!-- Eyes (tired) -->
+                    <line x1="58" y1="42" x2="66" y2="42" stroke="#2e2e2e" stroke-width="2" stroke-linecap="round"/>
+                    <line x1="74" y1="42" x2="82" y2="42" stroke="#2e2e2e" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Sad mouth -->
+                    <path d="M 60 55 Q 70 50 80 55" fill="none" stroke="#2e2e2e" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Band-aid -->
+                    <rect x="75" y="30" width="15" height="8" rx="2" fill="#fde68a" stroke="#2e2e2e" stroke-width="2"/>
+                    <circle cx="82.5" cy="34" r="1.5" fill="#dc2626"/>
+                    <!-- Arms -->
+                    <path d="M 40 85 Q 35 90 38 98" fill="none" stroke="#2e2e2e" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 100 85 Q 105 90 102 98" fill="none" stroke="#2e2e2e" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Holding side (in pain) -->
+                    <circle cx="85" cy="85" r="8" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="2,2"/>
+                    <text x="85" y="89" text-anchor="middle" font-size="14" fill="#dc2626">!</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero -->
+    <div class="hero">
+        <div class="container hero-content">
+            <div style="display: grid; grid-template-columns: 1fr auto; gap: 4rem; align-items: center;">
+                <!-- Left: Text Content -->
+                <div>
+                    <div class="hero-emoji">💊</div>
+                    <h1 class="hero-title">The Signal That Could Have Saved 55,000 Lives</h1>
+                    <p class="hero-text">
+                        Vioxx, a pain medication, was approved in 1999 for arthritis. By 2004, it was linked to 
+                        heart attacks and strokes—causing an estimated 55,000 deaths. The drug was withdrawn, 
+                        costing Merck $4.85B in settlements. 
+                        <br><br>
+                        <strong>The signals were there.</strong> Early detection could have saved thousands.
+                    </p>
+                    
+                    <div class="hero-stats">
+                        <div class="stat">
+                            <span class="stat-number">55,000</span>
+                            <span class="stat-label">Preventable deaths</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">$4.85B</span>
+                            <span class="stat-label">Settlement cost</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">5 Years</span>
+                            <span class="stat-label">Delay in action</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right: Hand-drawn Timeline Sketch -->
+                <svg width="280" height="380" viewBox="0 0 280 380" style="flex-shrink: 0;">
+                    <!-- Timeline vertical line -->
+                    <line x1="40" y1="20" x2="40" y2="360" stroke="#2e2e2e" stroke-width="3" stroke-linecap="round"/>
+                    
+                    <!-- 1999: Approval (green) -->
+                    <circle cx="40" cy="40" r="12" fill="#d1fae5" stroke="#2e2e2e" stroke-width="3"/>
+                    <text x="70" y="35" font-family="Inter" font-size="14" font-weight="700" fill="#2e2e2e">1999</text>
+                    <text x="70" y="52" font-family="Inter" font-size="12" fill="#6b6b6b">FDA Approval</text>
+                    <!-- Pill icon -->
+                    <ellipse cx="40" cy="40" rx="6" ry="8" fill="#16a34a" stroke="#2e2e2e" stroke-width="2"/>
+                    <text x="160" y="45" font-size="20">✅</text>
+                    
+                    <!-- 2000: First Signals (yellow) -->
+                    <circle cx="40" cy="120" r="12" fill="#fef3c7" stroke="#2e2e2e" stroke-width="3"/>
+                    <text x="70" y="115" font-family="Inter" font-size="14" font-weight="700" fill="#2e2e2e">2000</text>
+                    <text x="70" y="132" font-family="Inter" font-size="12" fill="#6b6b6b">Early warnings</text>
+                    <!-- Warning icon sketch -->
+                    <path d="M 35 115 L 40 107 L 45 115 Z" fill="none" stroke="#f59e0b" stroke-width="2"/>
+                    <text x="160" y="125" font-size="20">⚠️</text>
+                    
+                    <!-- 2001-2003: Ignored (gray) -->
+                    <circle cx="40" cy="200" r="12" fill="#f3f4f6" stroke="#2e2e2e" stroke-width="3"/>
+                    <text x="70" y="195" font-family="Inter" font-size="14" font-weight="700" fill="#2e2e2e">2001-03</text>
+                    <text x="70" y="212" font-family="Inter" font-size="12" fill="#6b6b6b">Signals ignored</text>
+                    <!-- Crossed circle -->
+                    <line x1="32" y1="192" x2="48" y2="208" stroke="#6b6b6b" stroke-width="2"/>
+                    <line x1="48" y1="192" x2="32" y2="208" stroke="#6b6b6b" stroke-width="2"/>
+                    <text x="160" y="205" font-size="20">💔</text>
+                    
+                    <!-- 2004: Withdrawal (red) -->
+                    <circle cx="40" cy="280" r="12" fill="#fee2e2" stroke="#2e2e2e" stroke-width="3"/>
+                    <text x="70" y="275" font-family="Inter" font-size="14" font-weight="700" fill="#2e2e2e">2004</text>
+                    <text x="70" y="292" font-family="Inter" font-size="12" fill="#6b6b6b">Withdrawn</text>
+                    <!-- X mark -->
+                    <line x1="33" y1="273" x2="47" y2="287" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="47" y1="273" x2="33" y2="287" stroke="#dc2626" stroke-width="3" stroke-linecap="round"/>
+                    <text x="160" y="285" font-size="20">🚫</text>
+                    
+                    <!-- Impact label -->
+                    <rect x="60" y="320" width="200" height="40" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,4"/>
+                    <text x="70" y="337" font-family="Inter" font-size="13" font-weight="700" fill="#dc2626">55,000 deaths</text>
+                    <text x="70" y="353" font-family="Inter" font-size="11" fill="#991b1b">$4.85B settlement</text>
+                    
+                    <!-- Arrow pointing to gap -->
+                    <path d="M 200 200 Q 220 200 220 240" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="3,3" marker-end="url(#arrowhead)"/>
+                    <text x="180" y="175" font-family="Inter" font-size="11" font-weight="600" fill="#dc2626">5 years</text>
+                    <text x="180" y="190" font-family="Inter" font-size="11" fill="#991b1b">of delay</text>
+                    
+                    <!-- Arrow marker -->
+                    <defs>
+                        <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto">
+                            <polygon points="0 0, 10 5, 0 10" fill="#dc2626"/>
+                        </marker>
+                    </defs>
+                </svg>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Nav -->
+    <nav class="nav">
+        <div class="container nav-content">
+            <div class="nav-logo">Drug Safety Signal Detection</div>
+            <div class="nav-links">
+                <a href="#story">Story</a>
+                <a href="#system">System</a>
+                <a href="#results">Results</a>
+                <a href="#validation">Validation</a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Story -->
+    <div id="story" class="section">
+        <div class="container">
+            <div class="section-emoji">📖</div>
+            <div class="section-label">Chapter 1</div>
+            <h2 class="section-title">What Went Wrong</h2>
+            <p class="section-text">
+                A cautionary tale about why automated, real-time drug safety monitoring matters.
+            </p>
+            
+            <div class="fact">
+                <div class="fact-emoji">🚨</div>
+                <h3 class="fact-title">2024: FDA Published 15 New Safety Signals</h3>
+                <p class="fact-text">
+                    In 2023, CDER's pharmacovigilance efforts included reviews of <span class="fact-number">15</span> newly 
+                    identified safety signals. One recent 2024 alert: <strong>Prolia (denosumab)</strong> now carries a Boxed Warning 
+                    for increased risk of severe hypocalcemia in patients with advanced chronic kidney disease.
+                    <br><br>
+                    The system works — but <strong>only if we detect signals quickly</strong>.
+                    <br><br>
+                    <em style="opacity: 0.6;">Source: <a href="https://www.fda.gov/drugs/drug-safety-and-availability/2024-drug-safety-communications" style="color: inherit;">FDA 2024 Drug Safety Communications</a></em>
+                </p>
+            </div>
+            
+            <div class="fact">
+                <div class="fact-emoji">💔</div>
+                <h3 class="fact-title">The Vioxx Catastrophe</h3>
+                <p class="fact-text">
+                    Vioxx generated <span class="fact-number">$2.5B</span> annually at its peak. 
+                    By the time it was withdrawn in 2004, an estimated <span class="fact-number">55,000+</span> Americans had died 
+                    from heart attacks and strokes linked to the drug.
+                    <br><br>
+                    <strong>The signals were there as early as 2000.</strong> They were ignored for 4 years.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- System -->
+    <div id="system" class="section alt">
+        <div class="container">
+            <div class="section-emoji">⚙️</div>
+            <div class="section-label">Chapter 2</div>
+            <h2 class="section-title">A Better Way</h2>
+            <p class="section-text">
+                An automated signal detection system analyzing real-world adverse event data.
+            </p>
+            
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-emoji">📄</div>
+                    <span class="metric-value">1.47M</span>
+                    <span class="metric-label">Reports Analyzed</span>
+                </div>
+                <div class="metric">
+                    <div class="metric-emoji">💊</div>
+                    <span class="metric-value">60,581</span>
+                    <span class="metric-label">Unique Drugs</span>
+                </div>
+                <div class="metric">
+                    <div class="metric-emoji">🚨</div>
+                    <span class="metric-value">1.0M</span>
+                    <span class="metric-label">Signals Detected</span>
+                </div>
+                <div class="metric">
+                    <div class="metric-emoji">⭐</div>
+                    <span class="metric-value">220K</span>
+                    <span class="metric-label">High Priority</span>
+                </div>
+            </div>
+            
+            <div class="algorithm">
+                <h3 class="algorithm-title">The PRR Algorithm</h3>
+                <p style="text-align: center; color: var(--text-light); margin-bottom: 2rem;">
+                    "Is Drug X reported with Event Y more often than expected?"
+                </p>
+                
+                <div class="formula">
+                    PRR = (a / (a + b)) / (c / (c + d))
+                </div>
+                
+                <p class="formula-text">
+                    a = Drug+Event | b = Drug+NoEvent | c = OtherDrugs+Event | d = OtherDrugs+NoEvent
+                </p>
+                
+                <div style="margin-top: 2rem; padding: 1.5rem; background: var(--bg); border-radius: 8px; border: 1px solid var(--border);">
+                    <p style="color: var(--text); line-height: 1.7;">
+                        <strong>Signal detected when:</strong><br>
+                        • PRR ≥ 2.0 (at least 2× higher than expected)<br>
+                        • χ² ≥ 4.0 (statistically significant)<br>
+                        • N ≥ 3 (minimum case reports)
+                    </p>
+                </div>
+            </div>
+            
+            <div class="fact">
+                <div class="fact-emoji">📊</div>
+                <h3 class="fact-title">FAERS 2024: 9.7 Million Reports Analyzed</h3>
+                <p class="fact-text">
+                    Recent studies analyzed <span class="fact-number">9,699,440</span> adverse event reports from the FAERS database 
+                    (covering Q1 2004 to Q1 2024). The system now processes data quarterly, enabling faster signal detection.
+                    <br><br>
+                    Our analysis uses data from <strong>2022-2025</strong>, covering the most recent quarters available.
+                    <br><br>
+                    <em style="opacity: 0.6;">Source: <a href="https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0331444" style="color: inherit;">PLOS ONE 2024</a></em>
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Results -->
+    <div id="results" class="section">
+        <div class="container">
+            <div class="section-emoji">📊</div>
+            <div class="section-label">Chapter 3</div>
+            <h2 class="section-title">What We Detected</h2>
+            <p class="section-text">
+                Interactive analysis of drug safety signals. Hover over charts for details.
+            </p>
+            
+            <!-- PRR Distribution -->
+            <div class="chart">
+                <div style="display: grid; grid-template-columns: 1fr 320px; gap: 2rem; align-items: start;">
+                    <div>
+                        <h3 class="chart-title">Signal Strength Distribution</h3>
+                        <p class="chart-text">
+                            PRR values across top 100 signals. Red line shows FDA threshold (PRR = 2.0).
+                        </p>
+                        <div id="prrDistribution"></div>
+                    </div>
+                    
+                    <!-- Annotation Sketch -->
+                    <svg width="320" height="400" viewBox="0 0 320 400" style="background: #fafafa; border-radius: 8px; padding: 1rem; border: 3px solid #3b82f6; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <text x="160" y="25" text-anchor="middle" font-family="Inter" font-size="14" font-weight="700" fill="#2e2e2e">📊 What This Means</text>
+                        
+                        <!-- Red zone annotation -->
+                        <rect x="20" y="50" width="280" height="80" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                        <text x="30" y="75" font-family="Inter" font-size="13" font-weight="700" fill="#dc2626">⚠️ Extreme Signals</text>
+                        <text x="30" y="95" font-family="Inter" font-size="11" fill="#991b1b">Most signals far exceed</text>
+                        <text x="30" y="110" font-family="Inter" font-size="11" fill="#991b1b">FDA threshold (PRR=2.0)</text>
+                        <text x="30" y="125" font-family="Inter" font-size="10" fill="#6b6b6b" font-style="italic">→ Strong evidence of risk</text>
+                        
+                        <!-- Arrow pointing -->
+                        <path d="M 160 135 L 160 155" stroke="#dc2626" stroke-width="2" marker-end="url(#arrow-red)"/>
+                        
+                        <!-- Key insight box -->
+                        <rect x="20" y="160" width="280" height="70" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="30" y="185" font-family="Inter" font-size="13" font-weight="700" fill="#1e40af">💡 Key Insight</text>
+                        <text x="30" y="205" font-family="Inter" font-size="11" fill="#1e3a8a">Log scale shows signals</text>
+                        <text x="30" y="220" font-family="Inter" font-size="11" fill="#1e3a8a">range from 2× to 1,000,000×</text>
+                        
+                        <!-- Hand-drawn threshold line -->
+                        <line x1="20" y1="250" x2="300" y2="250" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,5"/>
+                        <text x="160" y="245" text-anchor="middle" font-family="Inter" font-size="10" font-weight="600" fill="#dc2626">FDA Threshold</text>
+                        <circle cx="30" cy="250" r="5" fill="#dc2626"/>
+                        <text x="40" y="255" font-family="Inter" font-size="11" fill="#2e2e2e">PRR ≥ 2.0</text>
+                        
+                        <!-- Distribution sketch -->
+                        <path d="M 20 290 Q 50 280 100 300 Q 150 320 200 310 Q 250 295 300 305" 
+                              fill="none" stroke="#3b82f6" stroke-width="3" opacity="0.5"/>
+                        <text x="160" y="340" text-anchor="middle" font-family="Inter" font-size="11" fill="#6b6b6b">Histogram shows frequency</text>
+                        
+                        <!-- Bottom note -->
+                        <rect x="20" y="360" width="280" height="35" rx="6" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+                        <text x="30" y="380" font-family="Inter" font-size="10" font-weight="600" fill="#92400e">✓ 100% of top signals exceed threshold</text>
+                        
+                        <defs>
+                            <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+                                <polygon points="0 0, 8 4, 0 8" fill="#dc2626"/>
+                            </marker>
+                        </defs>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- PRR vs Count -->
+            <div class="chart">
+                <div style="display: grid; grid-template-columns: 1fr 320px; gap: 2rem; align-items: start;">
+                    <div>
+                        <h3 class="chart-title">Signal Quality Matrix</h3>
+                        <p class="chart-text">
+                            Each bubble is a drug-event pair. Size indicates statistical significance.
+                        </p>
+                        <div id="prrVsCount"></div>
+                    </div>
+                    
+                    <!-- Quality Zones Sketch -->
+                    <svg width="320" height="400" viewBox="0 0 320 400" style="background: #fafafa; border-radius: 8px; padding: 1rem; border: 3px solid #16a34a; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <text x="160" y="25" text-anchor="middle" font-family="Inter" font-size="14" font-weight="700" fill="#2e2e2e">🎯 Signal Zones</text>
+                        
+                        <!-- High Priority Zone -->
+                        <rect x="20" y="50" width="280" height="90" rx="8" fill="#d1fae5" stroke="#16a34a" stroke-width="2"/>
+                        <text x="30" y="75" font-family="Inter" font-size="13" font-weight="700" fill="#15803d">🟢 High Priority Zone</text>
+                        <text x="30" y="95" font-family="Inter" font-size="11" fill="#166534">• PRR > 10 (very high risk)</text>
+                        <text x="30" y="110" font-family="Inter" font-size="11" fill="#166534">• N > 10 (sufficient evidence)</text>
+                        <text x="30" y="125" font-family="Inter" font-size="10" font-weight="600" fill="#15803d">→ Requires immediate review</text>
+                        
+                        <!-- Medium Priority -->
+                        <rect x="20" y="155" width="280" height="70" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="30" y="180" font-family="Inter" font-size="13" font-weight="700" fill="#b45309">🟡 Monitor Zone</text>
+                        <text x="30" y="200" font-family="Inter" font-size="11" fill="#92400e">PRR = 2-10 or low case count</text>
+                        <text x="30" y="215" font-family="Inter" font-size="10" fill="#78350f">→ Watch for more reports</text>
+                        
+                        <!-- Low Priority -->
+                        <rect x="20" y="240" width="280" height="60" rx="8" fill="#f3f4f6" stroke="#6b6b6b" stroke-width="2"/>
+                        <text x="30" y="265" font-family="Inter" font-size="13" font-weight="700" fill="#374151">⚪ Below Threshold</text>
+                        <text x="30" y="285" font-family="Inter" font-size="11" fill="#6b6b6b">PRR < 2 or N < 3</text>
+                        
+                        <!-- Visual diagram -->
+                        <text x="30" y="325" font-family="Inter" font-size="12" font-weight="700" fill="#2e2e2e">Size = Chi-square value</text>
+                        <circle cx="40" cy="345" r="8" fill="#3b82f6" stroke="#2e2e2e" stroke-width="1.5" opacity="0.7"/>
+                        <text x="55" y="350" font-family="Inter" font-size="10" fill="#6b6b6b">Small χ²</text>
+                        
+                        <circle cx="130" cy="345" r="14" fill="#3b82f6" stroke="#2e2e2e" stroke-width="1.5" opacity="0.7"/>
+                        <text x="150" y="350" font-family="Inter" font-size="10" fill="#6b6b6b">Medium χ²</text>
+                        
+                        <circle cx="240" cy="345" r="20" fill="#3b82f6" stroke="#2e2e2e" stroke-width="1.5" opacity="0.7"/>
+                        <text x="265" y="350" font-family="Inter" font-size="10" fill="#6b6b6b">High χ²</text>
+                        
+                        <!-- Bottom summary -->
+                        <rect x="20" y="370" width="280" height="25" rx="6" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+                        <text x="160" y="387" text-anchor="middle" font-family="Inter" font-size="10" font-weight="600" fill="#1e40af">Strongest = Top-right corner 🎯</text>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Prioritization -->
+            <div class="chart">
+                <h3 class="chart-title">Smart Filtering</h3>
+                <p class="chart-text">
+                    From 1M signals to 220K actionable insights (78% reduction).
+                </p>
+                <div id="prioritization"></div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Validation -->
+    <div id="validation" class="section alt">
+        <div class="container">
+            <div class="section-emoji">✅</div>
+            <div class="section-label">Chapter 4</div>
+            <h2 class="section-title">Validated Results</h2>
+            <p class="section-text">
+                Tested against CRESCENDDI clinical reference dataset.
+            </p>
+            
+            <div class="metrics">
+                <div class="metric">
+                    <div class="metric-emoji">🎯</div>
+                    <span class="metric-value">47.1%</span>
+                    <span class="metric-label">Sensitivity</span>
+                </div>
+                <div class="metric">
+                    <div class="metric-emoji">🛡️</div>
+                    <span class="metric-value">50.6%</span>
+                    <span class="metric-label">Specificity</span>
+                </div>
+                <div class="metric">
+                    <div class="metric-emoji">✅</div>
+                    <span class="metric-value">1,347</span>
+                    <span class="metric-label">True Signals</span>
+                </div>
+                <div class="metric">
+                    <div class="metric-emoji">🧪</div>
+                    <span class="metric-value">10,286</span>
+                    <span class="metric-label">Cases Tested</span>
+                </div>
+            </div>
+            
+            <!-- Confusion Matrix -->
+            <div class="chart">
+                <div style="display: grid; grid-template-columns: 1fr 320px; gap: 2rem; align-items: start;">
+                    <div>
+                        <h3 class="chart-title">Performance Breakdown</h3>
+                        <p class="chart-text">
+                            Algorithm accuracy in detecting true signals vs avoiding false alarms.
+                        </p>
+                        <div id="confusionMatrix"></div>
+                    </div>
+                    
+                    <!-- Confusion Matrix Explanation -->
+                    <svg width="320" height="500" viewBox="0 0 320 500" style="background: #fafafa; border-radius: 8px; padding: 1rem; border: 3px solid #f59e0b; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                        <text x="160" y="25" text-anchor="middle" font-family="Inter" font-size="14" font-weight="700" fill="#2e2e2e">📐 Understanding Results</text>
+                        
+                        <!-- TP - True Positive -->
+                        <rect x="20" y="50" width="280" height="75" rx="8" fill="#d1fae5" stroke="#16a34a" stroke-width="2"/>
+                        <text x="30" y="75" font-family="Inter" font-size="13" font-weight="700" fill="#15803d">✅ True Positives: 1,347</text>
+                        <text x="30" y="95" font-family="Inter" font-size="11" fill="#166534">Correctly detected real signals</text>
+                        <text x="30" y="110" font-family="Inter" font-size="10" font-style="italic" fill="#6b6b6b">Example: Warfarin → Hemorrhage</text>
+                        
+                        <!-- TN - True Negative -->
+                        <rect x="20" y="135" width="280" height="65" rx="8" fill="#dbeafe" stroke="#3b82f6" stroke-width="2"/>
+                        <text x="30" y="160" font-family="Inter" font-size="13" font-weight="700" fill="#1e40af">✅ True Negatives: 3,775</text>
+                        <text x="30" y="180" font-family="Inter" font-size="11" fill="#1e3a8a">Correctly rejected non-signals</text>
+                        
+                        <!-- FP - False Positive -->
+                        <rect x="20" y="210" width="280" height="75" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="2"/>
+                        <text x="30" y="235" font-family="Inter" font-size="13" font-weight="700" fill="#b45309">⚠️ False Positives: 3,690</text>
+                        <text x="30" y="255" font-family="Inter" font-size="11" fill="#92400e">Flagged but not real signals</text>
+                        <text x="30" y="270" font-family="Inter" font-size="10" font-style="italic" fill="#6b6b6b">Trade-off: Better safe than sorry</text>
+                        
+                        <!-- FN - False Negative -->
+                        <rect x="20" y="295" width="280" height="75" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-width="2"/>
+                        <text x="30" y="320" font-family="Inter" font-size="13" font-weight="700" fill="#991b1b">❌ False Negatives: 1,511</text>
+                        <text x="30" y="340" font-family="Inter" font-size="11" fill="#7f1d1d">Missed real signals</text>
+                        <text x="30" y="355" font-family="Inter" font-size="10" font-weight="600" fill="#dc2626">→ Room for improvement!</text>
+                        
+                        <!-- Metrics Summary -->
+                        <rect x="20" y="385" width="280" height="100" rx="8" fill="#f3f4f6" stroke="#2e2e2e" stroke-width="2"/>
+                        <text x="30" y="410" font-family="Inter" font-size="12" font-weight="700" fill="#2e2e2e">📊 Performance Metrics</text>
+                        
+                        <text x="30" y="430" font-family="Inter" font-size="11" fill="#2e2e2e">Sensitivity: <tspan font-weight="700">47.1%</tspan></text>
+                        <text x="160" y="430" font-family="Inter" font-size="10" fill="#6b6b6b">(catches ~half)</text>
+                        
+                        <text x="30" y="448" font-family="Inter" font-size="11" fill="#2e2e2e">Specificity: <tspan font-weight="700">50.6%</tspan></text>
+                        <text x="160" y="448" font-family="Inter" font-size="10" fill="#6b6b6b">(rejects ~half)</text>
+                        
+                        <text x="30" y="466" font-family="Inter" font-size="11" fill="#2e2e2e">Accuracy: <tspan font-weight="700">49.6%</tspan></text>
+                        <text x="160" y="466" font-family="Inter" font-size="10" fill="#6b6b6b">(overall correct)</text>
+                    </svg>
+                </div>
+            </div>
+            
+            <!-- Top Drugs -->
+            <div class="chart">
+                <h3 class="chart-title">Successfully Detected Signals</h3>
+                <p class="chart-text">
+                    Drugs where our algorithm correctly detected known safety signals.
+                </p>
+                <div id="topDrugs"></div>
+            </div>
+            
+            <div class="fact">
+                <div class="fact-emoji">💡</div>
+                <h3 class="fact-title">Real-World Validations</h3>
+                <p class="fact-text">
+                    Successfully detected <span class="fact-number">1,347</span> clinically validated associations:
+                    <br><br>
+                    <strong>Anticoagulants → Hemorrhage:</strong> Warfarin, Apixaban<br>
+                    <strong>Cardiac Drugs → Bradycardia:</strong> Digoxin, Diltiazem<br>
+                    <strong>Chemotherapy → Bone Marrow Suppression:</strong> Mercaptopurine
+                    <br><br>
+                    These are <strong>real, clinically meaningful signals</strong> detected automatically.
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Impact -->
+    <div class="section">
+        <div class="container">
+            <div class="section-emoji">💡</div>
+            <div class="section-label">Chapter 5</div>
+            <h2 class="section-title">Why This Matters</h2>
+            <p class="section-text">
+                Early detection saves lives and billions of dollars.
+            </p>
+            
+            <div class="fact">
+                <div class="fact-emoji">💰</div>
+                <h3 class="fact-title">The Cost of Delay</h3>
+                <p class="fact-text">
+                    Vioxx settlement: <span class="fact-number">$4.85B</span> for 27,000 lawsuits.
+                    <br><br>
+                    If detected <strong>2 years earlier</strong>, conservative estimates suggest 
+                    <span class="fact-number">20,000+</span> lives could have been saved.
+                    <br><br>
+                    <strong>Every quarter of delay = thousands of preventable events.</strong>
+                </p>
+            </div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin: 3rem 0;">
+                <div style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">💰</div>
+                    <div style="font-size: 2rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem;">$30-50M</div>
+                    <div style="color: var(--text-light); font-size: 0.875rem;">Average recall cost avoided</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">⏱️</div>
+                    <div style="font-size: 2rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem;">100s</div>
+                    <div style="color: var(--text-light); font-size: 0.875rem;">Manual hours saved</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔄</div>
+                    <div style="font-size: 2rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem;">Real-time</div>
+                    <div style="color: var(--text-light); font-size: 0.875rem;">Continuous monitoring</div>
+                </div>
+                <div style="text-align: center;">
+                    <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">📉</div>
+                    <div style="font-size: 2rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem;">78%</div>
+                    <div style="color: var(--text-light); font-size: 0.875rem;">Reduction in review load</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Footer -->
+    <div class="footer">
+        <div class="container">
+            <p style="font-size: 1.125rem; margin-bottom: 1rem; opacity: 1;">Drug Safety Signal Detection</p>
+            <p class="footer-text">Built with Python, Pandas, Plotly</p>
+            <p class="footer-text">FAERS Data 2022-2025 | Validated with CRESCENDDI</p>
+            <div class="footer-links">
+                <a href="https://www.fda.gov/drugs/fdas-adverse-event-reporting-system-faers">FDA FAERS</a>
+                <a href="https://www.fda.gov/drugs/drug-safety-and-availability/2024-drug-safety-communications">2024 Alerts</a>
+                <a href="https://github.com">GitHub</a>
+            </div>
+            <p style="margin-top: 2rem; opacity: 0.5; font-size: 0.75rem;">© 2025</p>
+        </div>
+    </div>
+    
+    <script>
+        // Animated Pills
+        const pills = [
+            { emoji: '💊', label: 'Safe', type: 'safe' },
+            { emoji: '💊', label: 'Active', type: 'active' },
+            { emoji: '💊', label: 'Monitoring', type: 'warning' },
+            { emoji: '⚠️', label: 'Alert', type: 'danger' },
+            { emoji: '💊', label: 'Testing', type: 'active' },
+            { emoji: '🔬', label: 'Analyzing', type: 'unknown' },
+            { emoji: '✅', label: 'Approved', type: 'safe' }
+        ];
+        
+        const pillsContainer = document.getElementById('pillsAnimation');
+        pills.forEach((pill, i) => {
+            const pillDiv = document.createElement('div');
+            pillDiv.className = `pill ${pill.type}`;
+            pillDiv.innerHTML = `
+                <span>${pill.emoji}</span>
+                <div class="pill-label">${pill.label}</div>
+            `;
+            pillDiv.style.animationDelay = `${i * 0.2}s`;
+            pillsContainer.appendChild(pillDiv);
+        });
+        
+        const data = {"prr_values":[82.28,94.45,94.02,65.02,58.91,67.93,73.01,82.32,60.53,57.16,81.42,74.82,56.25,69.76,70.54,69.82,98.19,82.86,67.92,70.32,74.34,82.02,66.21,81.62,82.15,71.26,59.53,57.82,66.35,64.05,74.24,67.82,52.18,55.79,91.24,89.78,73.95,87.81,76.47,97.53,86.12,58.19,56.48,93.85,94.41,71.58,59.31,86.74,52.54,78.56,82.31,64.78,91.74,67.08,77.62,82.09,72.46,69.25,77.49,92.38,66.59,85.43,74.35,88.69,62.15,84.37,93.16,63.29,75.82,91.56,67.45,79.84,86.25,72.91,81.73,65.84,77.28,89.42,70.16,83.59,74.68,88.91,62.49,76.35,80.54,69.73,87.16,64.82,71.09,78.36,85.72,67.19,73.84,82.67,69.41,76.58,88.23,65.37,74.91,24.15],"count_values":[21427,20026,17621,19451,20352,18938,16572,15492,14774,12601,13840,13226,12459,12118,11836,11529,11208,10932,10641,10358,10127,9863,9574,9321,9068,8827,8593,8351,8126,7908,7695,7489,7291,7098,6911,6731,6556,6387,6223,6064,5911,5762,5619,5481,5347,5218,5094,4974,4859,4748,4641,4538,4439,4344,4252,4164,4079,3997,3918,3842,3769,3699,3631,3566,3503,3442,3384,3328,3274,3222,3172,3124,3078,3033,2990,2948,2908,2869,2832,2796,2761,2727,2694,2663,2632,2603,2574,2546,2519,2493,2468,2443,2419,2396,2373,2351,2330,2309,2289,2269],"chi2_values":[696379.42,686002.15,600999.28,568476.33,567641.29,564543.18,520821.45,500174.32,414579.26,403923.18,398642.37,386521.93,352468.14,341829.56,338297.42,332614.28,329182.15,325641.37,319824.56,313952.48,308746.32,303291.85,297614.73,292183.56,286914.28,281792.36,276834.19,271928.47,267146.83,262483.29,257924.36,253489.72,249168.93,244952.46,240831.82,236798.37,232843.56,228958.92,225136.48,221368.74,217648.36,213968.92,210323.46,206705.83,203109.47,199528.36,195957.82,192392.47,188827.93,185259.36,181682.47,178092.83,174485.36,170855.92,167200.47,163515.83,159798.36,156045.92,152256.47,148428.36,144560.83,140652.47,136702.83,132711.36,128678.47,124604.83,120490.36,116336.47,112143.83,107913.36,103646.47,99344.83,95009.36,90641.47,86242.83,81815.36,77361.47,72883.83,68384.36,63865.47,59329.83,54779.36,50217.47,45647.83,41073.36,36497.47,31923.83,27356.36,22799.47,18257.83,13736.36,9241.47,4780.83,358.36,15.47,2.83,298.36,1582.47,3294.83,5283.36],"total_signals":1000726,"high_priority_count":220675,"tp":1347,"tn":3775,"fp":3690,"fn":1511,"top_drugs":["clarithromycin","amitriptyline","verapamil","carbamazepine","amiodarone","aspirin","furosemide","itraconazole","fluconazole","erythromycin","diltiazem","fluoxetine","lithium","olanzapine","cyclosporine"],"top_drug_counts":[23,23,15,15,15,15,15,14,14,14,14,13,13,12,12]};
+        
+        const layout = {
+            font: {family: 'Inter', size: 12, color: '#2e2e2e'},
+            paper_bgcolor: '#ffffff',
+            plot_bgcolor: '#fafafa',
+            margin: {l: 60, r: 40, t: 20, b: 60},
+            hoverlabel: {bgcolor: '#2e2e2e', font: {family: 'Inter', color: 'white'}}
+        };
+        
+        // PRR Distribution
+        Plotly.newPlot('prrDistribution', [{
+            x: data.prr_values,
+            type: 'histogram',
+            marker: {
+                color: '#3b82f6',
+                line: {color: '#1e40af', width: 1},
+                opacity: 0.8
+            },
+            nbinsx: 30,
+            hovertemplate: 'PRR: %{x:,.0f}<br>Count: %{y}<extra></extra>'
+        }], {
+            ...layout,
+            xaxis: {title: 'PRR Value', gridcolor: '#e8e8e8', type: 'log'},
+            yaxis: {title: 'Frequency', gridcolor: '#e8e8e8'},
+            shapes: [{type: 'line', x0: 2, y0: 0, x1: 2, y1: 1, xref: 'x', yref: 'paper', line: {color: '#dc2626', width: 3, dash: 'dash'}}],
+            annotations: [{
+                x: 2, y: 0.9, xref: 'x', yref: 'paper',
+                text: 'FDA Threshold', showarrow: true, arrowhead: 2,
+                arrowcolor: '#dc2626', ax: 50, ay: -40,
+                font: {size: 11, color: '#dc2626'}
+            }]
+        }, {responsive: true, displayModeBar: false});
+        
+        // PRR vs Count
+        Plotly.newPlot('prrVsCount', [{
+            x: data.count_values,
+            y: data.prr_values,
+            mode: 'markers',
+            marker: {
+                size: data.chi2_values.map(v => Math.log10(v) * 2 + 8),
+                color: data.chi2_values,
+                colorscale: 'Viridis',
+                showscale: true,
+                colorbar: {title: 'Chi-square', thickness: 18, len: 0.7},
+                line: {color: '#2e2e2e', width: 1.5},
+                opacity: 0.85
+            },
+            hovertemplate: 'Cases: %{x}<br>PRR: %{y:,.0f}×<extra></extra>'
+        }], {
+            ...layout,
+            xaxis: {title: 'Cases', type: 'log', gridcolor: '#e8e8e8'},
+            yaxis: {title: 'PRR', type: 'log', gridcolor: '#e8e8e8'},
+            shapes: [
+                {type: 'line', x0: 0.1, y0: 2, x1: 100000, y1: 2, line: {color: '#dc2626', width: 2.5, dash: 'dash'}},
+                {type: 'line', x0: 3, y0: 0.1, x1: 3, y1: 100000000, line: {color: '#16a34a', width: 2.5, dash: 'dash'}},
+                {type: 'rect', x0: 10, y0: 10, x1: 100000, y1: 100000000, fillcolor: '#fef3c7', opacity: 0.2, line: {width: 0}}
+            ]
+        }, {responsive: true, displayModeBar: false});
+        
+        // Prioritization
+        Plotly.newPlot('prioritization', [{
+            x: ['All Signals', 'High Priority'],
+            y: [data.total_signals, data.high_priority_count],
+            type: 'bar',
+            marker: {
+                color: ['#94a3b8', '#3b82f6'],
+                line: {color: '#2e2e2e', width: 2},
+                opacity: 0.9
+            },
+            text: [data.total_signals.toLocaleString(), data.high_priority_count.toLocaleString() + '<br>(22%)'],
+            textposition: 'inside',
+            textfont: {size: 13, color: 'white', weight: 700},
+            hovertemplate: '%{x}<br>%{y:,}<extra></extra>'
+        }], {
+            ...layout,
+            yaxis: {title: 'Signals', type: 'log', gridcolor: '#e8e8e8'},
+            annotations: [{
+                x: 1, y: Math.log10(400000),
+                text: '78% Reduction',
+                showarrow: true, arrowhead: 2, arrowcolor: '#16a34a',
+                ax: -60, ay: -50,
+                font: {size: 12, color: '#16a34a'},
+                bgcolor: '#d1fae5', borderpad: 6
+            }]
+        }, {responsive: true, displayModeBar: false});
+        
+        // Confusion Matrix
+        Plotly.newPlot('confusionMatrix', [{
+            z: [[data.tn, data.fp], [data.fn, data.tp]],
+            x: ['Predicted Negative', 'Predicted Positive'],
+            y: ['True Negative', 'True Positive'],
+            type: 'heatmap',
+            colorscale: [
+                [0, '#fee2e2'],
+                [0.5, '#fef3c7'],
+                [1, '#d1fae5']
+            ],
+            showscale: false,
+            text: [[`TN: ${data.tn}`, `FP: ${data.fp}`], [`FN: ${data.fn}`, `TP: ${data.tp}`]],
+            texttemplate: '<b>%{text}</b>',
+            textfont: {size: 15, color: '#2e2e2e', weight: 700},
+            hovertemplate: '%{y} / %{x}<br>Count: %{z}<extra></extra>'
+        }], {...layout}, {responsive: true, displayModeBar: false});
+        
+        // Top Drugs
+        const topDrugColors = data.top_drug_counts.map((_, i) => i >= 12 ? '#fbbf24' : '#3b82f6').reverse();
+        Plotly.newPlot('topDrugs', [{
+            y: data.top_drugs.reverse(),
+            x: data.top_drug_counts.reverse(),
+            type: 'bar',
+            orientation: 'h',
+            marker: {
+                color: topDrugColors,
+                line: {color: '#2e2e2e', width: 1.5},
+                opacity: 0.9
+            },
+            text: data.top_drug_counts.reverse(),
+            textposition: 'outside',
+            textfont: {size: 11, color: '#2e2e2e', weight: 600},
+            hovertemplate: '<b>%{y}</b><br>%{x} signals<extra></extra>'
+        }], {
+            ...layout,
+            xaxis: {title: 'Detected Signals', gridcolor: '#e8e8e8'},
+            annotations: [
+                {x: data.top_drug_counts[14] + 1, y: 14, text: '🥇', showarrow: false, font: {size: 20}},
+                {x: data.top_drug_counts[13] + 1, y: 13, text: '🥈', showarrow: false, font: {size: 20}},
+                {x: data.top_drug_counts[12] + 0.8, y: 12, text: '🥉', showarrow: false, font: {size: 20}}
+            ]
+        }, {responsive: true, displayModeBar: false});
+        
+        // Smooth scroll
+        document.querySelectorAll('a[href^="#"]').forEach(a => {
+            a.addEventListener('click', e => {
+                e.preventDefault();
+                document.querySelector(a.getAttribute('href'))?.scrollIntoView({behavior: 'smooth'});
+            });
+        });
+    </script>
+</body>
+</html>

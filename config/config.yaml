@@ -1,0 +1,198 @@
+# Drug Safety Signal Detection - Configuration
+
+# Data Sources
+data:
+  raw_dir: "data/faers_raw"
+  processed_dir: "data/faers_processed"
+  quarters:
+    - "24Q3"
+    - "24Q4"
+    - "25Q1"
+    - "25Q2"
+
+# Data Processing
+processing:
+  deduplication:
+    # Keep most recent version of each case
+    key_columns: ["caseid", "caseversion"]
+    keep: "last"
+
+  missing_values:
+    # Threshold for dropping columns with too many missing values
+    threshold: 0.7
+
+  encoding:
+    # File encoding for FAERS ASCII files
+    input: "utf-8"
+    errors: "ignore"
+
+# Drug Normalization
+drug_normalization:
+  # RxNorm API for drug name standardization
+  rxnorm_api: "https://rxnav.nlm.nih.gov/REST"
+
+  # Cache normalized drug names to avoid repeated API calls
+  use_cache: true
+  cache_file: "data/faers_processed/drug_name_cache.pkl"
+
+  # Minimum similarity threshold for fuzzy matching
+  similarity_threshold: 0.85
+
+# Signal Detection Parameters
+signal_detection:
+  # Proportional Reporting Ratio (PRR)
+  prr:
+    min_threshold: 2.0
+    chi_square_threshold: 4.0
+    min_cases: 3
+
+  # Reporting Odds Ratio (ROR)
+  ror:
+    # Signal if lower 95% CI > 1
+    min_lower_ci: 1.0
+    min_cases: 3
+    confidence_level: 0.95
+
+  # Empirical Bayes Geometric Mean (EBGM) - Advanced
+  ebgm:
+    enable: false
+    min_ebgm_05: 2.0
+
+  # Filters
+  filters:
+    # Exclude drug-event pairs with very low reporting
+    min_reports: 3
+
+    # Exclude very common reactions (likely noise)
+    max_reaction_frequency: 0.5  # 50% of all reports
+
+    # Focus on specific System Organ Classes (optional)
+    soc_filter: []  # e.g., ["Cardiac disorders", "Hepatic disorders"]
+
+# Stratification
+stratification:
+  enable: true
+
+  age_groups:
+    - name: "Pediatric"
+      min: 0
+      max: 17
+    - name: "Adult"
+      min: 18
+      max: 64
+    - name: "Elderly"
+      min: 65
+      max: 120
+
+  gender:
+    - "Male"
+    - "Female"
+    - "Unknown"
+
+  reporter_type:
+    - "Physician"
+    - "Pharmacist"
+    - "Consumer"
+    - "Other"
+
+# Time Series Analysis
+time_series:
+  enable: true
+
+  # Rolling window for trend detection
+  window_quarters: 4
+
+  # Emerging signal criteria
+  emerging_threshold:
+    min_ror_increase: 2.0
+    min_absolute_increase: 10  # cases
+
+# Known Signals for Validation
+known_signals:
+  - drug: "Canagliflozin"
+    event: "Diabetic ketoacidosis"
+    expected_ror_min: 5.0
+
+  - drug: "Liraglutide"
+    event: "Nausea"
+    expected_ror_min: 3.0
+
+  - drug: "Levofloxacin"
+    event: "Tendon rupture"
+    expected_ror_min: 10.0
+
+  - drug: "Atorvastatin"
+    event: "Myopathy"
+    expected_ror_min: 4.0
+
+  - drug: "Lisinopril"
+    event: "Angioedema"
+    expected_ror_min: 5.0
+
+# Reporting
+reporting:
+  # Output formats
+  formats:
+    - "csv"
+    - "excel"
+    - "html"
+
+  # Top N signals to include in summary report
+  top_n: 100
+
+  # Include visualizations
+  include_charts: true
+
+  # Output directory
+  output_dir: "results"
+
+# Dashboard
+dashboard:
+  title: "Drug Safety Signal Detection Dashboard"
+  port: 8501
+  theme: "light"
+
+  # Refresh frequency for automated updates
+  auto_refresh_hours: 24
+
+# Logging
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR
+  log_dir: "logs"
+  log_file: "signal_detection.log"
+
+  # Rotate logs
+  rotate:
+    when: "midnight"
+    interval: 1
+    backup_count: 30
+
+# Performance
+performance:
+  # Use multiprocessing for large datasets
+  use_multiprocessing: true
+  n_workers: 4
+
+  # Chunk size for processing large files
+  chunk_size: 100000
+
+  # Memory optimization
+  optimize_memory: true
+
+# Database (optional for production)
+database:
+  use_database: false
+  type: "postgresql"  # postgresql, mysql, sqlite
+  host: "localhost"
+  port: 5432
+  name: "faers_db"
+  user: "faers_user"
+  password: "CHANGE_ME"
+
+# API (future feature)
+api:
+  enable: false
+  host: "0.0.0.0"
+  port: 8000
+  cors_origins:
+    - "http://localhost:3000"

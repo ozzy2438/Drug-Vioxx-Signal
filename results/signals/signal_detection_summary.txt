@@ -1,0 +1,17 @@
+================================================================================
+FAERS SIGNAL DETECTION SUMMARY
+================================================================================
+
+analysis_date: 2025-10-26 22:06:27
+total_reports: 1472994
+unique_drugs: 60581
+unique_events: 16601
+drug_event_pairs_analyzed: 1359245
+signals_detected: 1000726
+signal_rate_pct: 73.62
+min_cases: 3
+prr_threshold: 2.0
+chi2_threshold: 4.0
+top_signal_drug: otrivin
+top_signal_event: Antacid therapy
+top_signal_prr: 1116577.48

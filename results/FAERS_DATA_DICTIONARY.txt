@@ -1,0 +1,165 @@
+
+# FAERS DATA DICTIONARY - QUICK REFERENCE CHEAT SHEET
+===============================================================================
+Generated from FAERS 2024 Q3 Data
+===============================================================================
+
+## TABLE OVERVIEW
+---------------------------------------------------------------------------
+| Table | Records   | Purpose                    | Key Fields           |
+|-------|-----------|----------------------------|----------------------|
+| DEMO  | 405,514   | Patient Demographics       | primaryid, age, sex  |
+| DRUG  | 1,907,294 | Medications                | drugname, role_cod   |
+| REAC  | 1,431,719 | Adverse Reactions          | pt (reaction name)   |
+| OUTC  | 288,276   | Patient Outcomes           | outc_cod             |
+| RPSR  | 10,088    | Report Sources             | rpsr_cod             |
+| INDI  | 1,177,134 | Drug Indications           | indi_pt              |
+| THER  | 532,855   | Therapy Dates              | start_dt, end_dt     |
+---------------------------------------------------------------------------
+
+## KEY RELATIONSHIPS
+---------------------------------------------------------------------------
+DEMO (primaryid) connects to ALL other tables
+DRUG (primaryid + drug_seq) connects to INDI and THER
+---------------------------------------------------------------------------
+
+## DEMO TABLE - Demographics & Administrative
+---------------------------------------------------------------------------
+Field          | Description                    | Example
+---------------|--------------------------------|---------------------------
+primaryid      | Unique report ID               | 100138392
+caseid         | Case number                    | 10013839
+caseversion    | Version number                 | 2
+age            | Patient age                    | 37
+age_cod        | Age unit (YR/MON/WK/DY)       | YR
+sex            | Gender (M/F/UNK)              | M
+wt             | Weight                         | 70
+reporter_country| ISO country code              | FI (Finland)
+event_dt       | Event date (YYYYMMDD)         | 20240726
+rept_dt        | Report date                    | 20240726
+---------------------------------------------------------------------------
+
+## DRUG TABLE - Medication Information
+---------------------------------------------------------------------------
+Field          | Description                    | Example
+---------------|--------------------------------|---------------------------
+primaryid      | Links to DEMO                  | 100138392
+drug_seq       | Drug sequence number           | 1
+drugname       | Drug name (as reported)        | XOLAIR
+prod_ai        | Active ingredient              | OMALIZUMAB
+role_cod       | Drug role:                     | PS
+               |   PS = Primary Suspect         |
+               |   SS = Secondary Suspect       |
+               |   C = Concomitant             |
+               |   I = Interacting             |
+route          | Route of administration        | Subcutaneous
+dose_amt       | Dose amount                    | 300
+dose_unit      | Dose unit                      | MG
+---------------------------------------------------------------------------
+
+## REAC TABLE - Adverse Reactions
+---------------------------------------------------------------------------
+Field          | Description                    | Example
+---------------|--------------------------------|---------------------------
+primaryid      | Links to DEMO                  | 100138392
+pt             | Preferred Term (MedDRA)        | Renal disorder
+               | This is the adverse event name |
+---------------------------------------------------------------------------
+
+## OUTC TABLE - Patient Outcomes
+---------------------------------------------------------------------------
+Field          | Description                    | Meaning
+---------------|--------------------------------|---------------------------
+primaryid      | Links to DEMO                  | 100138392
+outc_cod       | Outcome code:                  |
+               |   DE = Death                   | Fatal
+               |   LT = Life-Threatening        | Serious
+               |   HO = Hospitalization         | Serious
+               |   DS = Disability              | Serious
+               |   CA = Congenital Anomaly      | Serious
+               |   RI = Required Intervention   | Serious
+               |   OT = Other                   | Non-serious
+---------------------------------------------------------------------------
+
+## RPSR TABLE - Report Sources
+---------------------------------------------------------------------------
+Field          | Description                    | Meaning
+---------------|--------------------------------|---------------------------
+primaryid      | Links to DEMO                  | 100138392
+rpsr_cod       | Reporter type:                 |
+               |   HP = Health Professional     | MD, Pharmacist
+               |   CN = Consumer                | Patient
+               |   LW = Lawyer                  | Legal
+               |   OT = Other                   | Other
+---------------------------------------------------------------------------
+
+## INDI TABLE - Drug Indications
+---------------------------------------------------------------------------
+Field          | Description                    | Example
+---------------|--------------------------------|---------------------------
+primaryid      | Links to DEMO                  | 100138392
+drug_seq       | Links to DRUG                  | 1
+indi_pt        | Indication (MedDRA term)       | Asthma
+---------------------------------------------------------------------------
+
+## THER TABLE - Therapy Dates
+---------------------------------------------------------------------------
+Field          | Description                    | Example
+---------------|--------------------------------|---------------------------
+primaryid      | Links to DEMO                  | 100138392
+drug_seq       | Links to DRUG                  | 1
+start_dt       | Therapy start date (YYYYMMDD) | 20240101
+end_dt         | Therapy end date (YYYYMMDD)   | 20240726
+---------------------------------------------------------------------------
+
+## DATA QUALITY NOTES
+---------------------------------------------------------------------------
+✓ Delimiter: $ (dollar sign)
+✓ Encoding: UTF-8
+✓ Missing Data: ~15-30% across tables (varies by field)
+✓ Duplicates: Use caseid + caseversion, keep latest version
+✓ Drug Names: Need standardization (RxNorm)
+✓ Dates: Format YYYYMMDD (some may be incomplete: YYYY or YYYYMM)
+---------------------------------------------------------------------------
+
+## SIGNAL DETECTION WORKFLOW
+---------------------------------------------------------------------------
+1. Load DEMO + DRUG + REAC tables
+2. Join on primaryid
+3. Create drug-event pairs
+4. Calculate 2x2 contingency tables:
+
+       Event Y   Event ~Y
+   Drug X    a         b
+   Drug ~X   c         d
+
+5. Calculate metrics:
+   - PRR = (a/(a+b)) / (c/(c+d))
+   - ROR = (a*d) / (b*c)
+   - 95% CI for ROR
+
+6. Apply signal criteria:
+   - ROR lower CI > 1
+   - N >= 3 cases
+   - PRR >= 2, Chi-square >= 4
+---------------------------------------------------------------------------
+
+## TOP INSIGHTS FROM 2024 Q3
+---------------------------------------------------------------------------
+• Total Reports: 405,514 cases
+• Most Reported Drug: [See visualization]
+• Most Reported Reaction: [See visualization]
+• Median Age: [See age distribution chart]
+• Gender Split: [See pie chart]
+---------------------------------------------------------------------------
+
+## USAGE TIPS
+---------------------------------------------------------------------------
+✓ Always deduplicate using: caseid + caseversion (keep max version)
+✓ Filter role_cod = 'PS' (Primary Suspect) for signal detection
+✓ Check for missing drug names and reactions
+✓ Validate signals with clinical knowledge
+✓ Consider reporting bias (serious events over-reported)
+---------------------------------------------------------------------------
+
+End of Cheat Sheet

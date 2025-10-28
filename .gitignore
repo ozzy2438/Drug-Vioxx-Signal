@@ -1,0 +1,100 @@
+# Large Data Files (Available on Google Drive)
+data/faers_raw/
+data/faers_processed/
+data/faers_q1_2023/
+
+# Large Result Files
+results/signals/all_signals.csv
+results/signals/full_analysis.csv
+results/signals/high_priority_signals.csv
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Virtual Environment
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+*/.ipynb_checkpoints/*
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.temp
+tmp/
+temp/
+
+# Cached data
+*.cache
+.cache/
+
+# API keys and secrets
+.env
+.env.local
+.env.*.local
+secrets.json
+credentials.json
+
+# Large compressed files
+*.zip
+*.tar.gz
+*.rar
+*.7z
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Keep small visualization files
+!results/visualizations_enhanced/*.png
+!linkedin_post/slides/*.png
+!results/*.png
+
+# Keep summary files (small text files)
+!results/signals/signal_detection_summary.txt
+!results/validation/validation_metrics.txt

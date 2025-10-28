@@ -1,0 +1,18 @@
+================================================================================
+ALGORITHM VALIDATION METRICS - CRESCENDDI REFERENCE SET
+================================================================================
+
+validation_date: 2025-10-27 10:02:02
+crescenddi_positive_controls: 10286
+crescenddi_negative_controls: 4544
+total_validation_pairs: 10323
+true_positives: 1347
+false_positives: 3690
+true_negatives: 3775
+false_negatives: 1511
+sensitivity: 0.4713
+specificity: 0.5057
+precision: 0.2674
+npv: 0.7142
+accuracy: 0.4962
+auc_roc: 0.5017
